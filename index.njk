@@ -1,0 +1,328 @@
+---
+permalink: index.html
+---
+{% set projectEntry = collections.project[0] %}
+{% set project = projectEntry.data %}
+{% set about = collections.about[0] %}
+{% set sections = [
+  { id: 'project', label: 'Project' }, { id: 'partners', label: 'Partners' },
+  { id: 'publications', label: 'Publications' }, { id: 'data', label: 'Data' },
+  { id: 'about', label: 'About' }
+] %}
+{% set regions = [
+  { id: 'oslo', label: 'Oslo region', country: 'Norway' },
+  { id: 'stockholm', label: 'Stockholm', country: 'Sweden' },
+  { id: 'copenhagen', label: 'Copenhagen area', country: 'Denmark' }
+] %}
+
+{% macro wordmark() %}
+<a class="wordmark" href="#top" aria-label="NNLL, back to top">
+  {% nnllLogo %}
+</a>
+{% endmacro %}
+
+{% macro cover(data) %}
+  {% if data.image %}
+    <img class="entry-cover" src="{{ data.image | coverPath }}" alt="{{ data.image_alt }}" loading="lazy" decoding="async">
+  {% endif %}
+{% endmacro %}
+
+{% macro entryDate(entry) %}
+  <time datetime="{{ entry.date | calendarDate }}">{{ entry.date | dateLabel }}</time>
+{% endmacro %}
+
+{% macro listControls(listId) %}
+  <div class="list-tools" data-list-tools hidden>
+    <p class="list-count" data-list-count aria-live="polite"></p>
+    <button class="button button-outline" type="button" aria-controls="{{ listId }}" data-show-more>Show more</button>
+  </div>
+{% endmacro %}
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ project.summary }}">
+  <title>Nordic Network of Living Labs | NNLL</title>
+  <link rel="icon" href="data:,">
+  <script>
+    try {
+      const reading = JSON.parse(localStorage.getItem('nnll-reading') || '{}');
+      if (['light', 'dark', 'sepia'].includes(reading.theme)) document.documentElement.dataset.theme = reading.theme;
+      if (['large', 'largest'].includes(reading.size)) document.documentElement.dataset.textSize = reading.size;
+    } catch { /* Reading settings also work without storage. */ }
+  </script>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/atlas-data.js"></script>
+  <script defer src="assets/atlas.js"></script>
+  <script defer src="assets/site.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      {{ wordmark() }}
+      <button type="button" class="section-menu-button" data-section-menu aria-controls="site-nav" aria-expanded="false" aria-label="Site sections" hidden>
+        <span class="menu-icon" aria-hidden="true"></span><span class="mobile-control-label">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Site sections">
+        {% for tab in sections %}
+          <a href="#{{ tab.id }}"{% if loop.first %} aria-current="location"{% endif %}>{{ tab.label }}</a>
+        {% endfor %}
+      </nav>
+      <details class="reading" data-reading hidden>
+        <summary aria-label="Display"><span aria-hidden="true" class="reading-icon">Aa</span><span class="mobile-control-label">Display</span></summary>
+        <div class="reading-menu">
+          <fieldset>
+            <legend>Colour theme</legend>
+            <div class="choice-grid">
+              <button type="button" data-theme-option="light">Light</button>
+              <button type="button" data-theme-option="dark">Dark</button>
+              <button type="button" data-theme-option="sepia">Sepia</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Text size</legend>
+            <div class="choice-grid">
+              <button type="button" data-size-option="default">100%</button>
+              <button type="button" data-size-option="large">115%</button>
+              <button type="button" data-size-option="largest">130%</button>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap atlas-stage">
+        <div class="hero-copy">
+          <p class="eyebrow">{{ project.network }}</p>
+          <h1 id="hero-title">Three countries.<br><em>One network.</em></h1>
+          <p class="lead">{{ project.summary }}</p>
+          <div class="hero-links">
+            <a class="button button-primary" href="#project">Explore the project</a>
+            <a class="text-link" href="#partners">Meet the partners</a>
+          </div>
+          <p class="hero-meta"><span>{{ project.period }}</span><span class="meta-dot" aria-hidden="true"></span><span>Funded by <a href="{{ project.funder_url }}">{{ project.funder }}</a></span></p>
+        </div>
+
+        <figure class="atlas-card" aria-labelledby="atlas-caption">
+          <div class="atlas-map">
+            <canvas data-atlas aria-hidden="true"></canvas>
+            <div class="map-label" aria-hidden="true">Living lab network</div>
+            <div class="map-north" aria-hidden="true">N<span></span></div>
+            {% for region in regions %}
+              <button type="button" class="map-pin pin-{{ region.id }}" data-location="{{ region.id }}" aria-pressed="{{ 'true' if region.id == 'stockholm' else 'false' }}" aria-controls="map-location" hidden>{{ region.label }}</button>
+            {% endfor %}
+          </div>
+          <figcaption class="atlas-caption" id="atlas-caption">
+            <div id="map-location" aria-live="polite">
+              {% for region in regions %}
+                <div data-location-panel="{{ region.id }}"{% if region.id != 'stockholm' %} hidden{% endif %}>
+                  <strong>{{ region.label }}, {{ region.country }}</strong>
+                  <span>{% for partner in collections.partners | inRegion(region.id) %}{{ partner.data.short or partner.data.title }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+                </div>
+              {% endfor %}
+            </div>
+            <a class="map-credit" href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="content-section project-section" id="project" aria-labelledby="project-title">
+      <div class="wrap">
+        <div class="section-heading" data-reveal>
+          <div><p class="eyebrow">Project</p><h2 id="project-title">{{ project.title }}</h2></div>
+          <div class="lead prose">{{ projectEntry.templateContent | safe }}</div>
+        </div>
+
+        <div class="research-grid" data-reveal>
+          {% for area in project.areas %}
+            <article>
+              <span class="research-mark research-{{ area.icon }}" aria-hidden="true"></span>
+              <h3>{{ area.title }}</h3>
+              <p>{{ area.description }}</p>
+            </article>
+          {% endfor %}
+        </div>
+
+        <section class="updates" id="updates" aria-labelledby="updates-title" data-entry-list>
+          <div class="updates-heading" data-reveal>
+            <h3 id="updates-title">Project updates</h3>
+          </div>
+          {% if collections.updates.length %}
+            <ol class="update-list" id="update-list" aria-label="Project updates">
+              {% for entry in collections.updates %}
+                <li class="log-row" data-entry>
+                  <details>
+                    <summary>{{ entryDate(entry) }}<strong>{{ entry.data.title }}</strong><span class="log-kind">{{ entry.data.kind }}</span><span class="disclosure" aria-hidden="true"></span></summary>
+                    <div class="event-copy prose">
+                      {{ cover(entry.data) }}
+                      {{ entry.templateContent | safe }}
+                      {% if entry.data.link %}<p><a href="{{ entry.data.link }}">Event details</a></p>{% endif %}
+                    </div>
+                  </details>
+                </li>
+              {% endfor %}
+            </ol>
+            {{ listControls('update-list') }}
+          {% else %}
+            <p class="collection-status">News, research visits, and events will appear here as they are announced.</p>
+          {% endif %}
+        </section>
+      </div>
+    </section>
+
+    <section class="content-section partners-section" id="partners" aria-labelledby="partners-title">
+      <div class="wrap">
+        <div class="section-heading" data-reveal>
+          <h2 id="partners-title">Partners</h2>
+          <p class="lead">Universities and living labs working together across Denmark, Norway, and Sweden.</p>
+        </div>
+        <div class="partner-group" data-reveal>
+          <h3>Universities</h3>
+          <div class="partner-grid">
+            {% for entry in collections.partners | ofKind('university') %}
+              <article class="partner-card">
+                {{ cover(entry.data) }}
+                <p class="location">{{ entry.data.city }}, {{ entry.data.country }}</p>
+                <div class="partner-identity">
+                  <h4>{{ entry.data.short or entry.data.title }}</h4>
+                  {% if entry.data.logo %}
+                    <span class="partner-logo{% if entry.data.logo_dark %} partner-logo-themed{% endif %}" aria-hidden="true">
+                      <img src="assets/logos/{{ entry.data.logo }}" alt="" loading="lazy" decoding="async">
+                      {% if entry.data.logo_dark %}
+                        <img class="partner-logo-dark" src="assets/logos/{{ entry.data.logo_dark }}" alt="" loading="lazy" decoding="async">
+                      {% endif %}
+                    </span>
+                  {% endif %}
+                </div>
+                {% if entry.data.short %}<p class="partner-name">{{ entry.data.title }}</p>{% endif %}
+                {% if entry.templateContent | trim %}<div class="prose">{{ entry.templateContent | safe }}</div>{% endif %}
+                {% if entry.data.link %}<a class="text-link" href="{{ entry.data.link }}" aria-label="Visit {{ entry.data.title }}">University website</a>{% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="partner-group" data-reveal>
+          <h3>Living labs</h3>
+          <div class="lab-grid">
+            {% for entry in collections.partners | ofKind('lab') %}
+              <article class="lab-card">
+                {{ cover(entry.data) }}
+                <p class="location">{{ entry.data.city }}, {{ entry.data.country }}</p>
+                <h4>{{ entry.data.title }}</h4>
+                <div class="prose">{{ entry.templateContent | safe }}</div>
+                {% if entry.data.link %}<a class="text-link" href="{{ entry.data.link }}" aria-label="About {{ entry.data.title }}">Facility details</a>{% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section publications-section" id="publications" aria-labelledby="publications-title">
+      <div class="wrap" data-entry-list>
+        <div class="section-heading" data-reveal>
+          <h2 id="publications-title">Publications</h2>
+          <p class="lead">Papers, reports, and conference contributions from the network.</p>
+        </div>
+        {% if collections.publications.length %}
+          <div class="record-grid" id="publication-list">
+            {% for entry in collections.publications %}
+              <article class="record publication" data-entry>
+                {{ cover(entry.data) }}
+                <p class="record-meta"><span>{{ entry.data.kind }}</span>{{ entryDate(entry) }}</p>
+                <h3>{{ entry.data.title }}</h3>
+                <div class="citation"><p>{{ entry.data.authors }}</p><p><cite>{{ entry.data.venue }}</cite></p></div>
+                {% if entry.templateContent | trim %}
+                  <details class="publication-abstract">
+                    <summary>Abstract <span class="disclosure" aria-hidden="true"></span></summary>
+                    <div class="prose">{{ entry.templateContent | safe }}</div>
+                  </details>
+                {% endif %}
+                {% if entry.data.link or entry.data.arxiv %}
+                  <div class="record-links">
+                    {% if entry.data.link %}<a class="text-link" href="{{ entry.data.link }}">{{ entry.data.link_label or 'Read publication' }}</a>{% endif %}
+                    {% if entry.data.arxiv %}<a class="text-link" href="{{ entry.data.arxiv }}">arXiv</a>{% endif %}
+                  </div>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+          {{ listControls('publication-list') }}
+        {% else %}
+          <p class="collection-status">Publication records will appear here.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="content-section data-section" id="data" aria-labelledby="data-title">
+      <div class="wrap" data-entry-list>
+        <div class="section-heading" data-reveal>
+          <h2 id="data-title">Data</h2>
+          {% if collections.data.length %}
+            <p class="lead">Datasets and supporting material for district heating and cooling research.</p>
+          {% else %}
+            <p class="lead">Public datasets and supporting material will appear here as they are released.</p>
+          {% endif %}
+        </div>
+        {% if collections.data.length %}
+          <div class="record-grid" id="dataset-list">
+            {% for entry in collections.data %}
+              <article class="record dataset" data-entry>
+                {{ cover(entry.data) }}
+                <p class="record-meta"><span>{{ entry.data.kind }}</span>{{ entryDate(entry) }}</p>
+                <h3>{{ entry.data.title }}</h3>
+                <div class="prose">{{ entry.templateContent | safe }}</div>
+                <dl class="dataset-facts">
+                  {% if entry.data.version %}<div><dt>Version</dt><dd>{{ entry.data.version }}</dd></div>{% endif %}
+                  {% if entry.data.licence %}<div><dt>Licence</dt><dd>{{ entry.data.licence }}</dd></div>{% endif %}
+                </dl>
+                {% if entry.data.link %}<a class="text-link" href="{{ entry.data.link }}">Access dataset</a>{% endif %}
+              </article>
+            {% endfor %}
+          </div>
+          {{ listControls('dataset-list') }}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="content-section about-section" id="about" aria-labelledby="about-title">
+      <div class="wrap section-heading about-grid" data-reveal>
+        <div>
+          <h2 id="about-title">{{ about.data.title }}</h2>
+          <div class="prose about-copy">{{ about.templateContent | safe }}</div>
+        </div>
+        <div class="funding-card">
+          <p class="eyebrow">Project funding</p>
+          <h3>{{ project.funder }}</h3>
+          <dl class="facts">
+            <div><dt>Project leader</dt><dd>{{ project.lead }}, {{ project.host }}</dd></div>
+            <div><dt>Project period</dt><dd>{{ project.period }}</dd></div>
+            <div><dt>Project number</dt><dd>{{ project.award }}</dd></div>
+          </dl>
+          <a class="text-link" href="{{ project.funder_url }}">NordForsk project profile</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">{{ wordmark() }}<p>{{ project.network }}</p></div>
+      <p class="footer-funder">
+        <span>Funded by</span>
+        <a href="{{ project.funder_url }}">
+          <img src="assets/logos/nordforsk.svg" alt="{{ project.funder }}" width="224" height="43" loading="lazy" decoding="async">
+        </a>
+      </p>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
